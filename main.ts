@@ -5,8 +5,16 @@
 // solution of at most 22 moves, this driver first secures that solution, then
 // keeps searching for shorter ones within a fixed node budget. The search
 // counts nodes, never the clock, so the two scored executions agree byte for
-// byte. Node budget per cube: 30,000,000 (calibrated on the practice set:
-// baseline 564,967 -> 662,198 in ~13.5s locally, well inside the 60s wall).
+// byte. Node budget per cube: 30,000,000, chosen from a calibration sweep on
+// the practice set (2M nodes: 634,497; 10M: 653,831; 20M: 658,015;
+// 30M: 662,198; 50M: 670,078): 30M keeps the run at ~15 s locally, well
+// inside the 60 s wall, while 50M buys only ~8k more points for materially
+// more timeout risk. Multi-round improvement (e.g. 2x15M) scored worse than
+// a single call at the same total budget, so the improvement is one call.
+// Stage 1 also guards the entry: a single solve() with a node budget can
+// spend it before finding any solution at all (seen at 500k nodes), so the
+// baseline solution is secured first and only improved on, never replaced
+// by an empty result.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Cube, moveName } from './cube.mjs';
